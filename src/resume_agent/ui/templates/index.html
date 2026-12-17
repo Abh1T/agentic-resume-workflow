@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeCraft AI — ADK + A2A + A2UI</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">RC</div>
+        <div>
+          <h1 class="brand-title">ResumeCraft AI</h1>
+          <p class="brand-subtitle">ADK Multi-Agent Orchestrator &bull; A2A Mesh &bull; A2UI v0.9</p>
+        </div>
+      </div>
+
+      <div class="header-telemetry">
+        <span
+          id="execution-mode-badge"
+          class="badge badge-mode{{ ' is-live' if execution_mode == 'Live Gemini' else '' }}"
+          title="Execution mode switches to Live Gemini automatically when a valid GOOGLE_API_KEY is configured"
+        >
+          {{ execution_mode }}
+        </span>
+
+        <div class="model-routing-group" title="Strategic Model Routing">
+          <span class="badge badge-pro">{{ orchestrator_model }} &bull; Orchestrator &amp; LaTeX</span>
+          <span class="badge badge-flash">{{ research_model }} &bull; Research &amp; Eval</span>
+        </div>
+
+        <div
+          id="context-meter"
+          class="context-meter"
+          data-testid="context-meter"
+          role="region"
+          aria-label="Context Window Utilization"
+        >
+          <div class="context-meter-labels">
+            <span class="context-meter-title">Context Window</span>
+            <span id="context-meter-value" class="context-meter-value">0 / 128k (0%)</span>
+          </div>
+          <div class="context-meter-track">
+            <div id="context-meter-fill" class="context-meter-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <button
+          id="toggle-observability-btn"
+          type="button"
+          class="btn btn-outline"
+          data-testid="toggle-observability-btn"
+          aria-expanded="false"
+          aria-controls="observability-drawer"
+        >
+          Observability &amp; A2A
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace-grid">
+      <section class="main-workspace">
+        <section class="intake-panel card" aria-label="Resume Workflow Configuration">
+          <div class="panel-header">
+            <h2>Tailored Resume &amp; PDF Revision Studio</h2>
+            <span class="panel-hint">Jake Gutierrez LaTeX Template &bull; HITL Safety Gates</span>
+          </div>
+
+          <form id="workflow-form" class="intake-form" novalidate>
+            <div class="form-row-3">
+              <div class="field">
+                <label for="job-title-input">Target Job Title</label>
+                <input
+                  id="job-title-input"
+                  name="job_title"
+                  type="text"
+                  placeholder="e.g., Senior Platform Engineer"
+                  data-testid="job-title-input"
+                />
+              </div>
+
+              <div class="field">
+                <label for="company-input">Target Company</label>
+                <input
+                  id="company-input"
+                  name="company"
+                  type="text"
+                  placeholder="e.g., Stripe"
+                  data-testid="company-input"
+                />
+              </div>
+
+              <div class="field">
+                <label for="candidate-name-input">Candidate Name (Web + LinkedIn)</label>
+                <input
+                  id="candidate-name-input"
+                  name="candidate_name"
+                  type="text"
+                  placeholder="e.g., Alex Rivera"
+                  data-testid="candidate-name-input"
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="pdf-upload-input">Optional PDF Resume Upload (.pdf)</label>
+                <div class="file-upload-row">
+                  <input
+                    id="pdf-upload-input"
+                    name="file"
+                    type="file"
+                    accept=".pdf,application/pdf"
+                    data-testid="pdf-upload-input"
+                  />
+                  <button
+                    id="clear-pdf-btn"
+                    type="button"
+                    class="btn btn-ghost btn-sm hidden"
+                  >
+                    Clear
+                  </button>
+                </div>
+                <span id="pdf-file-status" class="field-hint">
+                  Upload an existing PDF to parse gaps and revise, or leave blank to synthesize from public profile.
+                </span>
+              </div>
+
+              <div class="field">
+                <label for="prompt-input">Prompt / Revision Instructions</label>
+                <textarea
+                  id="prompt-input"
+                  name="message"
+                  rows="2"
+                  placeholder="Describe target role focus, projects to highlight, or PDF revision instructions..."
+                  data-testid="prompt-input"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <span id="session-indicator" class="session-pill">Session: new</span>
+              <button
+                id="submit-btn"
+                type="submit"
+                class="btn btn-primary"
+                data-testid="submit-btn"
+              >
+                Run Agentic Workflow
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="stream-container" aria-label="Conversation and A2UI Surface Stream">
+          <div id="a2ui-stream" class="a2ui-stream" data-testid="a2ui-stream">
+            <div class="empty-state card">
+              <h3>Ready to craft your tailored LaTeX resume</h3>
+              <p>
+                Enter a target role, company, and candidate name &mdash; or upload an existing PDF resume &mdash;
+                to run the multi-agent ADK + A2A pipeline with Human-in-the-Loop verification.
+              </p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <aside
+        id="observability-drawer"
+        class="observability-drawer hidden"
+        data-testid="observability-drawer"
+        aria-label="Observability and A2A Inspector"
+      >
+        <div class="drawer-header">
+          <h2>Observability &amp; A2A Inspector</h2>
+          <button
+            id="refresh-observability-btn"
+            type="button"
+            class="btn btn-ghost btn-sm"
+            title="Refresh telemetry"
+          >
+            Refresh
+          </button>
+        </div>
+
+        <nav class="drawer-tabs" role="tablist">
+          <button
+            type="button"
+            class="tab-btn active"
+            data-tab="cards"
+            role="tab"
+            aria-selected="true"
+          >
+            A2A Agent Cards
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            data-tab="traces"
+            role="tab"
+            aria-selected="false"
+          >
+            Distributed Traces
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            data-tab="logs"
+            role="tab"
+            aria-selected="false"
+          >
+            Intent vs. Outcome
+          </button>
+        </nav>
+
+        <div id="drawer-tab-cards" class="drawer-panel active" role="tabpanel">
+          <p class="drawer-empty">Loading A2A agent cards...</p>
+        </div>
+        <div id="drawer-tab-traces" class="drawer-panel hidden" role="tabpanel">
+          <p class="drawer-empty">No OpenTelemetry spans recorded yet.</p>
+        </div>
+        <div id="drawer-tab-logs" class="drawer-panel hidden" role="tabpanel">
+          <p class="drawer-empty">No structured PII-redacted logs recorded yet.</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

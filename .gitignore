@@ -1,0 +1,33 @@
+# Python & Virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Secrets & Local State
+.env
+.env.local
+*.db
+*.sqlite
+*.sqlite3
+data/
+artifacts/
+
+# Testing & Caches
+.pytest_cache/
+.ruff_cache/
+test-results/
+playwright-report/
+
+# Terraform
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.tfvars
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
